@@ -8,22 +8,23 @@ Murshid M
 
 Code: [mock_api.py](question_1/mock_api.py), [get_book.py](question_1/get_book.py)
 
-The API works like a waiter: when it is called, it fetches the books and hands them over to be saved in SQLite.
+I think of my API like a waiter in a hotel. When it is called, it goes and gets the books and gives them to the SQLite database. I was not given any external API, so I made a mock one with FastAPI. If a book has no year, I skip it. If the same book comes again, with the same title, author and year, I ignore it and the program continues.
 
-Assumptions:
-- No external API was given, so I built a mock API with FastAPI.
-- A book with no year is skipped.
-- A repeated book is ignored. A book is the same only if title, author and year all match.
+To run it, inside `question_1`:
+
+```
+pip install "fastapi[standard]" requests
+fastapi dev mock_api.py
+python get_book.py      (in a second terminal)
+```
 
 ### 2. Student scores, averages and bar chart
 
 Code: [apitest.py](question_2/apitest.py), [get_scores.py](question_2/get_scores.py)
 
-Assumptions:
-- Scores come from a mock API, subject by subject.
-- A missing score is left out of the average.
-- A score below 0 or above 100 is invalid and is also left out.
-- I show the average for each student and each subject, and a bar chart of the subject averages.
+I took the scores subject by subject for each student. A score should be between 0 and 100, so anything above 100 or below 0 is not counted, and a missing score is also left out. I show the average for each student and for each subject, and the bar chart shows the subject averages.
+
+To run it, inside `question_2`, install matplotlib, start `fastapi dev apitest.py` and then run `python get_scores.py` in a second terminal.
 
 ![Average score per subject](question_2/average_scores.png)
 
@@ -31,11 +32,9 @@ Assumptions:
 
 Code: [import_users.py](question_3/import_users.py), [users.csv](question_3/users.csv)
 
-Assumptions:
-- Emails are unique, so a repeated email is ignored.
-- People with the same name but different emails are different people.
-- A person with no email is still a real person, so the email is stored as NULL.
-- A row with no name is skipped.
+Subash is a real person but has no email, so I keep them and store the email as NULL. Repeated users are ignored. Many people can have the same name, but email is always unique, so two people with the same name and different emails are two different people. A row without a name is skipped.
+
+To run it, inside `question_3`: `python import_users.py`
 
 ### 4. Most complex Python code
 
@@ -49,35 +48,28 @@ Assumptions:
 
 ### 1. Self rating
 
-A: can code independently. B: can code under supervision. C: little or no experience.
-
-| Area | Rating |
-|---|---|
-| LLM | B |
-| Deep Learning | B |
-| AI | B |
-| ML | B |
+LLM: B, Deep Learning: B, AI: B, ML: B
 
 ### 2. High level components of an LLM chatbot
 
-1. **User message:** the user's message goes to the LLM through an API.
-2. **Instructions:** they tell the model how it should answer.
-3. **Memory:** the model does not remember every chat. Within a conversation, it works from the context window.
-4. **Knowledge:** company documents are split into pieces and stored in a vector database.
-5. **Retrieval:** for each question, the application fetches the most relevant pieces and adds them to the prompt. This is RAG (Retrieval Augmented Generation).
-6. **Action:** the part that carries out actions.
-7. **Answer:** the LLM writes the answer from the prompt, following the instructions.
+When I chat with a bot, my message goes to the LLM through its API, and the model works out what I am saying and writes a reply following its instructions. The model does not remember every chat. Inside one conversation, what it has is the context window.
+
+For company documents, we store them in pieces in a vector database. For each question, the application fetches the closest pieces and puts them in the prompt, and the LLM answers from that. This is called RAG. Some bots can also do actions, not only answer.
+
+Before the answer is shown, I would check that it comes from those pieces. If nothing relevant is found, the bot should say it does not know.
 
 ### 3. Vector databases
 
-A vector database stores related data close together, like nearby points on a map.
+A vector database stores related data together, or nearby. If I search with a word like money, it can bring back things related to it, like wealth or refund. A normal database only searches word by word, but a vector database searches by meaning. It looks for nearby points on the map, and it uses an index to find them.
 
-A normal database search matches word by word. A vector database searches by meaning. If I search for "money", it can also return related things such as "wealth" or "refund". It uses an index to find the nearby points and retrieve them.
+As a problem, take a nutrition club where staff ask about club rules in their own words, not the words written in the documents. I would choose pgvector, because I have already used Supabase, which runs on Postgres, so everything can stay in one place.
 
 ## Assignment 3
 
 ### A project I am proud of: [speech-to-text](https://github.com/murshidmujeeb/speech-to-text)
 
-1. **What I built:** my own speech-to-text model for a meeting summarizer, trained on my laptop GPU with 100 hours of audio (12.4M parameters).
-2. **Why it was hard:** at first there was no language model and the training audio was clean, with 15.4% word error. Adding a language model brought it down to 9.1% on clean test audio.
-3. **Where it still fails:** in real meetings, with about 73% error on headset audio. Real rooms sound very different from clean training audio, so training on meeting and noisy audio is my next step.
+I wanted to build a Chrome extension that summarizes meetings. There were many ready options, but I wanted to build and test my own model, so I started on my own laptop GPU, with 100 hours of audio and a 12.4M parameter model.
+
+It was hard because at first I trained on plain audio with no language model, and the word error was 15.4%. After adding a language model it came down to 9.1% on clean test audio.
+
+It still fails in real meetings, with about 73% error on headset audio. That is my next thing to fix.
